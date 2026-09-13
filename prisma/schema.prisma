@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DONOR
+}
+
+enum BloodType {
+  O_POSITIVE  @map("O+")
+  O_NEGATIVE  @map("O-")
+  A_POSITIVE  @map("A+")
+  A_NEGATIVE  @map("A-")
+  B_POSITIVE  @map("B+")
+  B_NEGATIVE  @map("B-")
+  AB_POSITIVE @map("AB+")
+  AB_NEGATIVE @map("AB-")
+}
+
+model User {
+  id               String       @id @default(uuid())
+  name             String
+  email            String       @unique
+  password         String
+  role             Role         @default(DONOR)
+  bloodType        BloodType?
+  rhFactor         String?
+  lastDonationDate DateTime?
+  phone            String?      // Utilizado para WhatsApp e SMS
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  donations        Donation[]
+  notifications    Notification[]
+
+  @@map("users")
+}
+
+model Donation {
+  id           String   @id @default(uuid())
+  donationDate DateTime @default(now())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("donations")
+}
+
+model Stock {
+  id        String    @id @default(uuid())
+  bloodType BloodType @unique
+  quantity  Int       @default(0) // Quantidade de bolsas disponíveis
+  status    String    @default("ESTÁVEL") // ESTÁVEL, ALERTA, CRÍTICO
+  updatedAt DateTime  @updatedAt
+
+  @@map("stocks")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  channel   String   // WHATSAPP, EMAIL, SMS
+  message   String
+  status    String   @default("PENDING") // PENDING, SENT, FAILED
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}

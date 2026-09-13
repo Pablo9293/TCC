@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HemoApp - Painel Administrativo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <!-- Navbar Superior -->
+    <header class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🩸</span>
+                <h1 class="text-xl font-bold tracking-wide">HemoApp <span class="text-xs bg-gray-800 px-2 py-0.5 rounded uppercase font-semibold">Admin</span></h1>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#" class="hover:text-red-200 transition">Dashboard</a>
+                <a href="#" class="hover:text-red-200 transition">Doadores</a>
+                <a href="#" class="hover:text-red-200 transition">Campanhas</a>
+                <a href="#" class="hover:text-red-200 transition">Configurações</a>
+            </nav>
+            <div class="flex items-center space-x-2 text-sm">
+                <span class="bg-gray-800 px-3 py-1 rounded-full">(Admin)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-slate-900">Visão Geral dos Estoques</h2>
+            <span class="text-sm text-slate-500 bg-white px-3 py-1 rounded border shadow-xs">Sincronizado com API 🔄</span>
+        </div>
+
+        <!-- Grid de Estoque Dinâmico -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+            <!-- A+ -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
+                <div class="my-2"><span id="stock-A_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                <span id="status-A_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
+            </div>
+            <!-- O+ -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
+                <div class="my-2"><span id="stock-O_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                <span id="status-O_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
+            </div>
+            <!-- B+ -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
+                <div class="my-2"><span id="stock-B_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                <span id="status-B_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
+            </div>
+            <!-- AB+ -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
+                <div class="my-2"><span id="stock-AB_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                <span id="status-AB_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
+            </div>
+        </div>
+
+        <!-- Seção de Doadores -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Doadores Aptos para Notificação Automática</h3>
+                    <p class="text-sm text-slate-500">Gerenciamento de convocação rápida.</p>
+                </div>
+                <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-xs">
+                    Disparar Alerta em Massa
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-400 uppercase text-xs">
+                            <th class="py-3 px-4">Nome do Doador</th>
+                            <th class="py-3 px-4">Tipo</th>
+                            <th class="py-3 px-4">Última Doação</th>
+                            <th class="py-3 px-4 text-right">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-medium text-slate-900">Pablo Cupertino</td>
+                            <td class="py-3 px-4"><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-xs">A+</span></td>
+                            <td class="py-3 px-4 text-slate-600">13/09/2026</td>
+                            <td class="py-3 px-4 text-right">
+                                <button onclick="enviarNotificacao('pablo.doador@teste.com', 'Pablo Cupertino')" class="text-red-600 hover:text-red-800 font-medium cursor-pointer">Enviar ✉</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script de Integração e Notificação -->
+    <script>
+    async function carregarEstoque() {
+        try {
+            const response = await fetch('http://localhost:3000/stock');
+            const stocks = await response.json();
+
+            stocks.forEach(item => {
+                const quantityEl = document.getElementById(`stock-${item.bloodType}`);
+                const statusEl = document.getElementById(`status-${item.bloodType}`);
+
+                if (quantityEl) {
+                    quantityEl.textContent = item.quantity;
+                }
+                if (statusEl) {
+                    statusEl.textContent = item.status;
+                    if(item.quantity < 50) {
+                        statusEl.className = "text-xs font-semibold text-red-700 bg-red-100 px-2 py-0.5 rounded w-fit";
+                        statusEl.textContent = "CRÍTICO";
+                    } else {
+                        statusEl.className = "text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit";
+                        statusEl.textContent = "Estável";
+                    }
+                }
+            });
+        } catch (error) {
+            console.error("Erro ao carregar o estoque:", error);
+        }
+    }
+
+    async function enviarNotificacao(emailDoador, nomeDoador) {
+        try {
+            const response = await fetch('http://localhost:3000/notifications/email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: emailDoador,
+                    subject: "Urgente: Convocação para Doação de Sangue",
+                    message: `Olá, ${nomeDoador}. O seu tipo sanguíneo está com alta demanda no hemocentro. Contamos com a sua ajuda!`
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                alert("E-mail de notificação disparado com sucesso!");
+                console.log("Link de visualização (Ethereal):", data.previewUrl);
+                
+                // Abre automaticamente a aba de pré-visualização do Ethereal para o professor/banca ver
+                if (data.previewUrl) {
+                    window.open(data.previewUrl, '_blank');
+                }
+            } else {
+                alert("Erro ao enviar e-mail: " + (data.error || "Tente novamente."));
+            }
+        } catch (error) {
+            console.error("Erro de rede:", error);
+            alert("Não foi possível conectar ao servidor para enviar a notificação.");
+        }
+    }
+
+    carregarEstoque();
+    </script>
+</body>
+</html>
