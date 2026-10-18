@@ -33,6 +33,7 @@ model User {
   rhFactor         String?
   lastDonationDate DateTime?
   phone            String?      // Utilizado para WhatsApp e SMS
+  preferredChannel String       @default("EMAIL") // 'EMAIL', 'SMS' ou 'WHATSAPP'
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 

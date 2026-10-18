@@ -6,7 +6,7 @@
     <title>HemoApp - Painel Administrativo</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body id="corpo-pagina" class="bg-slate-50 text-slate-800 font-sans transition-colors duration-200">
 
     <!-- Navbar Superior -->
     <header class="bg-blue-700 text-white shadow-md">
@@ -16,10 +16,10 @@
                 <h1 class="text-xl font-bold tracking-wide">HemoApp <span class="text-xs bg-gray-800 px-2 py-0.5 rounded uppercase font-semibold">Admin</span></h1>
             </div>
             <nav class="hidden md:flex space-x-6 text-sm font-medium">
-                <a href="#" class="hover:text-red-200 transition">Dashboard</a>
-                <a href="#" class="hover:text-red-200 transition">Doadores</a>
-                <a href="#" class="hover:text-red-200 transition">Campanhas</a>
-                <a href="#" class="hover:text-red-200 transition">Configurações</a>
+                <button onclick="mudarAba('dashboard')" id="nav-dashboard" class="hover:text-red-200 transition cursor-pointer font-bold border-b-2 border-white pb-0.5">Dashboard</button>
+                <button onclick="mudarAba('doadores')" id="nav-doadores" class="hover:text-red-200 transition cursor-pointer">Doadores</button>
+                <button onclick="mudarAba('campanhas')" id="nav-campanhas" class="hover:text-red-200 transition cursor-pointer">Campanhas</button>
+                <button onclick="mudarAba('configuracoes')" id="nav-configuracoes" class="hover:text-red-200 transition cursor-pointer">Configurações</button>
             </nav>
             <div class="flex items-center space-x-2 text-sm">
                 <span class="bg-gray-800 px-3 py-1 rounded-full">(Admin)</span>
@@ -29,79 +29,180 @@
 
     <!-- Conteúdo Principal -->
     <main class="max-w-7xl mx-auto px-4 py-8">
-        
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold text-slate-900">Visão Geral dos Estoques</h2>
-            <span class="text-sm text-slate-500 bg-white px-3 py-1 rounded border shadow-xs">Sincronizado com API 🔄</span>
-        </div>
 
-        <!-- Grid de Estoque Dinâmico -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
-            <!-- A+ -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
-                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
-                <div class="my-2"><span id="stock-A_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
-                <span id="status-A_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
-            </div>
-            <!-- O+ -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
-                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
-                <div class="my-2"><span id="stock-O_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
-                <span id="status-O_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
-            </div>
-            <!-- B+ -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
-                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
-                <div class="my-2"><span id="stock-B_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
-                <span id="status-B_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
-            </div>
-            <!-- AB+ -->
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
-                <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB+</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span></div>
-                <div class="my-2"><span id="stock-AB_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
-                <span id="status-AB_POSITIVE" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit">Carregando</span>
-            </div>
-        </div>
-
-        <!-- Seção de Doadores -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">Doadores Aptos para Notificação Automática</h3>
-                    <p class="text-sm text-slate-500">Gerenciamento de convocação rápida.</p>
-                </div>
-                <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-xs">
-                    Disparar Alerta em Massa
+        <!-- SEÇÃO 1: DASHBOARD (Estoque) -->
+        <section id="sec-dashboard" class="space-y-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Visão Geral dos Estoques</h2>
+                <button onclick="carregarDadosPainel()" class="text-sm text-slate-600 hover:text-blue-700 bg-white px-3 py-1.5 rounded border border-slate-200 shadow-xs flex items-center gap-1.5 cursor-pointer font-medium transition">
+                    Sincronizado com API 🔄
                 </button>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-400 uppercase text-xs">
-                            <th class="py-3 px-4">Nome do Doador</th>
-                            <th class="py-3 px-4">Tipo</th>
-                            <th class="py-3 px-4">Última Doação</th>
-                            <th class="py-3 px-4 text-right">Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-4 font-medium text-slate-900">Pablo Cupertino</td>
-                            <td class="py-3 px-4"><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-xs">A+</span></td>
-                            <td class="py-3 px-4 text-slate-600">13/09/2026</td>
-                            <td class="py-3 px-4 text-right">
-                                <button onclick="enviarNotificacao('pablo.doador@teste.com', 'Pablo Cupertino')" class="text-red-600 hover:text-red-800 font-medium cursor-pointer">Enviar ✉</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+
+            <!-- Grid de Estoque Dinâmico -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+                <!-- A+ -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A+</span><span id="dot-A_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-A_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-A_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- A- -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A-</span><span id="dot-A_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-A_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-A_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- O+ -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O+</span><span id="dot-O_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-O_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-O_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- O- -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O-</span><span id="dot-O_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-O_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-O_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- B+ -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B+</span><span id="dot-B_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-B_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-B_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- B- -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B-</span><span id="dot-B_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-B_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-B_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- AB+ -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB+</span><span id="dot-AB_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-AB_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-AB_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
+                <!-- AB- -->
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB-</span><span id="dot-AB_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
+                    <div class="my-2"><span id="stock-AB_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
+                    <span id="status-AB_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <!-- SEÇÃO 2: DOADORES -->
+        <section id="sec-doadores" class="hidden space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Gerenciamento de Doadores Cadastrados</h3>
+                        <p class="text-sm text-slate-500">Visualização de elegibilidade e histórico recente de doações.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 uppercase text-xs">
+                                <th class="py-3 px-4">Nome do Doador</th>
+                                <th class="py-3 px-4">Tipo Sanguíneo</th>
+                                <th class="py-3 px-4">Última Doação</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-doadores" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="5" class="py-4 text-center text-slate-400">A carregar doadores...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: CAMPANHAS -->
+        <section id="sec-campanhas" class="hidden space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6 max-w-2xl mx-auto">
+                <h3 class="text-xl font-bold text-slate-900 mb-2">Criar Campanha de Doação</h3>
+                <p class="text-sm text-slate-500 mb-6">Dispare chamadas direcionadas para estoques específicos ou em estado crítico.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tipo Sanguíneo Alvo</label>
+                        <select id="campanha-tiposanguineo" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600 bg-white">
+                            <option value="TODOS">Todos os Tipos Sanguíneos (Aptos)</option>
+                            <option value="A_POSITIVE">A+</option>
+                            <option value="A_NEGATIVE">A-</option>
+                            <option value="O_POSITIVE">O+</option>
+                            <option value="O_NEGATIVE">O-</option>
+                            <option value="B_POSITIVE">B+</option>
+                            <option value="B_NEGATIVE">B-</option>
+                            <option value="AB_POSITIVE">AB+</option>
+                            <option value="AB_NEGATIVE" selected>AB-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Título da Campanha</label>
+                        <input type="text" id="campanha-titulo" value="Mutirão Urgente: Necessidade de Sangue AB-" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Mensagem de Convocação</label>
+                        <textarea id="campanha-msg" rows="4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600">A Santa Casa do Rio Grande necessita com urgência de sangue do tipo selecionado. Sua ajuda é muito importante!</textarea>
+                    </div>
+                    <button onclick="dispararAlertaMassa()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg transition cursor-pointer shadow-xs">
+                        Disparar Campanha Direcionada 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: CONFIGURAÇÕES (Dark Mode) -->
+        <section id="sec-configuracoes" class="hidden space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6 max-w-xl mx-auto">
+                <h3 class="text-xl font-bold text-slate-900 mb-4">Configurações do Sistema</h3>
+                <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                    <div>
+                        <span class="font-medium text-slate-800 block">Modo Escuro (Dark Mode)</span>
+                        <span class="text-xs text-slate-500">Alternar tema visual da interface administrativa.</span>
+                    </div>
+                    <button onclick="alternarDarkMode()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-700 transition cursor-pointer">
+                        Alternar Tema 🌓
+                    </button>
+                </div>
+                <div class="py-3">
+                    <span class="font-medium text-slate-800 block">Versão da API</span>
+                    <span class="text-xs text-emerald-600 font-semibold">HemoApp Backend v1.0.0 (Conectado)</span>
+                </div>
+            </div>
+        </section>
 
     </main>
 
-    <!-- Script de Integração e Notificação -->
+    <!-- Script de Abas Dinâmicas e Integrações -->
     <script>
+    function mudarAba(aba) {
+        document.getElementById('sec-dashboard').classList.add('hidden');
+        document.getElementById('sec-doadores').classList.add('hidden');
+        document.getElementById('sec-campanhas').classList.add('hidden');
+        document.getElementById('sec-configuracoes').classList.add('hidden');
+
+        document.getElementById('nav-dashboard').className = "hover:text-red-200 transition cursor-pointer";
+        document.getElementById('nav-doadores').className = "hover:text-red-200 transition cursor-pointer";
+        document.getElementById('nav-campanhas').className = "hover:text-red-200 transition cursor-pointer";
+        document.getElementById('nav-configuracoes').className = "hover:text-red-200 transition cursor-pointer";
+
+        document.getElementById(`sec-${aba}`).classList.remove('hidden');
+        document.getElementById(`nav-${aba}`).className = "hover:text-red-200 transition cursor-pointer font-bold border-b-2 border-white pb-0.5";
+    }
+
+    function alternarDarkMode() {
+        const corpo = document.getElementById('corpo-pagina');
+        corpo.classList.toggle('bg-slate-900');
+        corpo.classList.toggle('text-white');
+        alert("Modo de exibição alternado com sucesso!");
+    }
+
     async function carregarEstoque() {
         try {
             const response = await fetch('http://localhost:3000/stock');
@@ -110,18 +211,18 @@
             stocks.forEach(item => {
                 const quantityEl = document.getElementById(`stock-${item.bloodType}`);
                 const statusEl = document.getElementById(`status-${item.bloodType}`);
+                const dotEl = document.getElementById(`dot-${item.bloodType}`);
 
-                if (quantityEl) {
-                    quantityEl.textContent = item.quantity;
-                }
+                if (quantityEl) quantityEl.textContent = item.quantity;
                 if (statusEl) {
-                    statusEl.textContent = item.status;
-                    if(item.quantity < 50) {
+                    if (item.status === 'CRÍTICO') {
                         statusEl.className = "text-xs font-semibold text-red-700 bg-red-100 px-2 py-0.5 rounded w-fit";
                         statusEl.textContent = "CRÍTICO";
+                        if (dotEl) dotEl.className = "w-2.5 h-2.5 rounded-full bg-red-500";
                     } else {
                         statusEl.className = "text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded w-fit";
                         statusEl.textContent = "Estável";
+                        if (dotEl) dotEl.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
                     }
                 }
             });
@@ -130,40 +231,132 @@
         }
     }
 
-    async function enviarNotificacao(emailDoador, nomeDoador) {
+    async function carregarDoadores() {
         try {
-            const response = await fetch('http://localhost:3000/notifications/email', {
+            const response = await fetch('http://localhost:3000/donors');
+            const doadores = await response.json();
+            const tbody = document.getElementById('tabela-doadores');
+
+            if (!doadores || doadores.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400">Nenhum doador cadastrado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = doadores.map(d => {
+                const formatBlood = d.bloodType ? d.bloodType.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') : '-';
+                const statusBadge = d.isEligible
+                    ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold text-xs">Apto</span>`
+                    : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold text-xs">Inapto (Resguardo)</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-medium text-slate-900">${d.name}</td>
+                        <td class="py-3 px-4"><span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-xs">${formatBlood}</span></td>
+                        <td class="py-3 px-4 text-slate-600">${d.lastDonationDate}</td>
+                        <td class="py-3 px-4">${statusBadge}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="enviarNotificacao('${d.id}', '${d.name}', '${d.channelPreferred}')" class="text-red-600 hover:text-red-800 font-medium cursor-pointer">Enviar ✉</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error("Erro ao carregar doadores:", error);
+            document.getElementById('tabela-doadores').innerHTML = `<tr><td colspan="5" class="py-4 text-center text-red-500">Erro ao carregar doadores do servidor.</td></tr>`;
+        }
+    }
+async function enviarNotificacao(userId, nomeDoador, canalPreferido) {
+        if (!userId) { alert("ID do doador inválido."); return; }
+
+        // Mapeia o canal do banco para o padrão aceito pelo Strategy no backend
+        let channel = "EMAIL";
+        if (canalPreferido) {
+            const canalLower = canalPreferido.toLowerCase();
+            if (canalLower.includes('whats')) channel = "WHATSAPP";
+            else if (canalLower.includes('sms')) channel = "SMS";
+            else if (canalLower.includes('email') || canalLower.includes('e-mail')) channel = "EMAIL";
+        }
+
+        try {
+            const response = await fetch('http://localhost:3000/notifications', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    email: emailDoador,
+                    userId: userId,
+                    channel: channel, // Usa o canal dinâmico do doador!
                     subject: "Urgente: Convocação para Doação de Sangue",
                     message: `Olá, ${nomeDoador}. O seu tipo sanguíneo está com alta demanda no hemocentro. Contamos com a sua ajuda!`
                 })
             });
-
             const data = await response.json();
-
-            if (response.ok && data.success) {
-                alert("E-mail de notificação disparado com sucesso!");
-                console.log("Link de visualização (Ethereal):", data.previewUrl);
-                
-                // Abre automaticamente a aba de pré-visualização do Ethereal para o professor/banca ver
-                if (data.previewUrl) {
-                    window.open(data.previewUrl, '_blank');
-                }
+            if (response.ok) {
+                alert(`Notificação enviada com sucesso para ${nomeDoador} via ${channel}!`);
             } else {
-                alert("Erro ao enviar e-mail: " + (data.error || "Tente novamente."));
+                alert("Erro ao enviar: " + (data.error || "Tente novamente."));
             }
         } catch (error) {
             console.error("Erro de rede:", error);
-            alert("Não foi possível conectar ao servidor para enviar a notificação.");
+            alert("Não foi possível conectar ao servidor.");
+        }
+    }
+async function dispararAlertaMassa() {
+        const tipoSanguineo = document.getElementById('campanha-tiposanguineo').value;
+        const subject = document.getElementById('campanha-titulo').value;
+        const message = document.getElementById('campanha-msg').value;
+
+        try {
+            const responseDoadores = await fetch('http://localhost:3000/donors');
+            const doadores = await responseDoadores.json();
+
+            // 1. Filtra por elegibilidade (Apto) E por Tipo Sanguíneo selecionado
+            let doadoresFiltrados = doadores.filter(d => d.isEligible);
+            if (tipoSanguineo !== "TODOS") {
+                doadoresFiltrados = doadoresFiltrados.filter(d => d.bloodType === tipoSanguineo);
+            }
+
+            if (doadoresFiltrados.length === 0) {
+                alert(`Nenhum doador apto encontrado para o tipo sanguíneo selecionado (${tipoSanguineo}).`);
+                return;
+            }
+
+            let enviados = 0;
+
+            for (const doador of doadoresFiltrados) {
+                // 2. Captura o canal preferencial gravado no banco (preferredChannel ou channelPreferred)
+                const canalDoador = doador.preferredChannel || doador.channelPreferred || "EMAIL";
+
+                // 3. Envia a requisição repassando a preferência do usuário para o Strategy
+                const res = await fetch('http://localhost:3000/notifications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: doador.id,
+                        channel: canalDoador, // Repassa "WHATSAPP", "SMS" ou "EMAIL"
+                        subject: subject,
+                        message: `Olá, ${doador.name}. ${message}`
+                    })
+                });
+
+                if (res.ok) {
+                    enviados++;
+                }
+            }
+
+            alert(`Campanha enviada com sucesso! ${enviados} doador(es) apto(s) notificado(s) respeitando seus canais preferenciais.`);
+            carregarDadosPainel();
+
+        } catch (error) {
+            console.error("Erro de rede:", error);
+            alert("Erro ao conectar com o servidor para disparar a campanha.");
         }
     }
 
-    carregarEstoque();
+    function carregarDadosPainel() {
+        carregarEstoque();
+        carregarDoadores();
+    }
+
+    carregarDadosPainel();
     </script>
 </body>
 </html>

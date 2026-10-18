@@ -9,95 +9,203 @@
 <body class="bg-slate-100 text-slate-800 font-sans flex justify-center items-center min-h-screen p-4">
 
     <!-- Container do Smartphone / Interface Responsiva -->
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col justify-between relative min-h-[600px]">
         
         <!-- Header do App -->
         <header class="bg-blue-700 text-white p-4 flex justify-between items-center">
             <div class="flex items-center space-x-2">
-                <span class="text-lg">☰</span>
+                <!-- Botão Menu Hambúrguer -->
+                <button onclick="abrirMenuSanduiche()" class="text-lg hover:text-slate-200 cursor-pointer focus:outline-none" title="Menu de Opções">
+                    ☰
+                </button>
                 <span class="font-bold">HemoApp</span>
             </div>
-            <div class="relative">
-                <span class="text-xl">🔔</span>
-                <span class="absolute top-0 right-0 w-2 h-2 bg-amber-400 rounded-full"></span>
+            <div class="flex items-center space-x-3">
+                <button id="btnSair" onclick="trocarDoador()" title="Sair da Conta" class="hidden text-xs bg-blue-800 hover:bg-blue-900 px-2 py-1 rounded border border-blue-600 transition cursor-pointer">
+                    Sair 🚪
+                </button>
+                <div class="relative cursor-pointer" onclick="mudarAba('historico')">
+                    <span class="text-xl">🔔</span>
+                    <span class="absolute top-0 right-0 w-2 h-2 bg-amber-400 rounded-full"></span>
+                </div>
             </div>
         </header>
 
         <!-- Corpo do App -->
         <main class="p-6 flex-1 flex flex-col justify-center space-y-6">
-            <div>
-                <h2 id="userName" class="text-2xl font-bold text-slate-900">Olá! 👋</h2>
-                <p class="text-sm text-slate-500">Seu painel de doador de sangue.</p>
-            </div>
-
-            <!-- Card de Status Principal -->
-            <div id="statusCard" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-xs">
-                <span class="text-xs uppercase font-bold text-emerald-600 tracking-wider">Status Atual</span>
-                <h3 id="statusTitle" class="text-xl font-extrabold text-emerald-700 mt-1">CARREGANDO...</h3>
-                <p id="statusDesc" class="text-xs text-emerald-600 mt-2">Verificando elegibilidade...</p>
-            </div>
-
-            <!-- Informações do Doador -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-sm">
-                <div class="flex justify-between items-center">
-                    <span class="text-slate-500">Tipo Sanguíneo:</span>
-                    <span id="bloodType" class="font-bold bg-red-100 text-red-700 px-2.5 py-0.5 rounded">-</span>
+            
+            <!-- SEÇÃO DE LOGIN PROFISSIONAL -->
+            <div id="loginSection" class="space-y-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Entrar no HemoApp 🩸</h2>
+                    <p class="text-sm text-slate-500">Digite suas credenciais de doador:</p>
                 </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-slate-500">Próxima Doação Apta:</span>
-                    <span id="nextEligible" class="font-medium text-slate-800">-</span>
+
+                <form onsubmit="fazerLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">E-MAIL</label>
+                        <input type="email" id="loginEmail" required placeholder="ex: pablo@teste.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">SENHA</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" id="btnLoginSubmit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition shadow-md cursor-pointer">
+                        Entrar ➔
+                    </button>
+                </form>
+
+                <!-- Link Esqueceu a Senha -->
+                <div class="text-center mt-2">
+                    <button onclick="abrirModalRecuperacao()" class="text-xs text-blue-600 hover:underline cursor-pointer font-medium">
+                        Esqueceu sua senha? 🔑
+                    </button>
                 </div>
             </div>
 
-            <!-- Botão de Ação -->
-            <button id="btnAgendar" onclick="registrarDoacao()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-xl transition shadow-md cursor-pointer">
-                Registrar Nova Doação 🩸
-            </button>
+            <!-- SEÇÃO DO PAINEL DO DOADOR -->
+            <div id="dashboardSection" class="hidden space-y-6">
+                <div>
+                    <h2 id="userName" class="text-2xl font-bold text-slate-900">Olá! 👋</h2>
+                    <p class="text-sm text-slate-500">Seu painel de doador de sangue.</p>
+                </div>
+
+                <!-- Card de Status Principal -->
+                <div id="statusCard" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center shadow-xs">
+                    <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Status Atual</span>
+                    <h3 id="statusTitle" class="text-lg font-extrabold text-slate-700 mt-1">CARREGANDO...</h3>
+                    <p id="statusDesc" class="text-xs text-slate-500 mt-2">Aguardando dados...</p>
+                </div>
+
+                <!-- Informações do Doador -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-sm">
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Tipo Sanguíneo:</span>
+                        <span id="bloodType" class="font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded">-</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500">Próxima Doação Apta:</span>
+                        <span id="nextEligible" class="font-medium text-slate-800">-</span>
+                    </div>
+                </div>
+
+                <!-- Botão de Ação -->
+                <button id="btnAgendar" onclick="registrarDoacao()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-xl transition shadow-md cursor-pointer">
+                    Registrar Nova Doação 🩸
+                </button>
+            </div>
+
         </main>
 
-        <!-- Menu Inferior (Mobile Nav) -->
+        <!-- Menu Inferior (Mobile Nav com Destaque Ativo) -->
         <footer class="border-t border-slate-200 bg-white py-3 px-6 flex justify-around text-xs text-slate-500 font-medium">
-            <button class="text-red-600 flex flex-col items-center">
+            <button id="navInicio" onclick="mudarAba('inicio')" class="text-red-600 font-bold flex flex-col items-center cursor-pointer transition">
                 <span>🏠</span>
                 <span>Início</span>
             </button>
-            <button class="hover:text-red-600 flex flex-col items-center">
+            <button id="navHistorico" onclick="mudarAba('historico')" class="hover:text-red-600 flex flex-col items-center cursor-pointer transition">
                 <span>📅</span>
                 <span>Histórico</span>
             </button>
-            <button class="hover:text-red-600 flex flex-col items-center">
+            <button id="navPerfil" onclick="mudarAba('perfil')" class="hover:text-red-600 flex flex-col items-center cursor-pointer transition">
                 <span>⚙️</span>
                 <span>Perfil</span>
             </button>
         </footer>
+
+        <!-- Modal Dinâmico -->
+        <div id="modalInfo" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl space-y-4">
+                <h3 id="modalTitle" class="font-bold text-lg text-slate-800">Título</h3>
+                <div id="modalContent" class="text-sm text-slate-600 space-y-2"></div>
+                <button onclick="fecharModal()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium py-2 rounded-xl transition cursor-pointer">
+                    Fechar
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Script de Integração com a API -->
+    <!-- Script de Integração -->
     <script>
-        const userId = "7d9c5907-b096-4788-8330-5afcc161f91d";
+        let userId = localStorage.getItem('hemoapp_user_id');
+        let userBloodType = "A_POSITIVE";
+        let isUserEligible = false;
+        let userDataCache = null;
+
+        async function fazerLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('btnLoginSubmit');
+
+            btn.textContent = "Autenticando...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('hemoapp_user_id', data.user.id);
+                    userId = data.user.id;
+                    verificarEstadoTela();
+                } else {
+                    const err = await response.json();
+                    alert(err.error || "Credenciais inválidas.");
+                }
+            } catch (error) {
+                console.error("Erro de rede:", error);
+                alert("Não foi possível conectar ao servidor.");
+            } finally {
+                btn.textContent = "Entrar ➔";
+                btn.disabled = false;
+            }
+        }
 
         async function carregarDadosDoador() {
+            if (!userId) return;
+
+            const statusCard = document.getElementById('statusCard');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDesc = document.getElementById('statusDesc');
+            const nextEligible = document.getElementById('nextEligible');
+            const bloodTypeSpan = document.getElementById('bloodType');
+            const userName = document.getElementById('userName');
+            const btnAgendar = document.getElementById('btnAgendar');
+
             try {
                 const response = await fetch(`http://localhost:3000/users/${userId}/eligibility`);
+                
+                if (!response.ok) {
+                    trocarDoador();
+                    return;
+                }
+
                 const data = await response.json();
+                userDataCache = data;
+                isUserEligible = data.isEligible;
 
-                const statusCard = document.getElementById('statusCard');
-                const statusTitle = document.getElementById('statusTitle');
-                const statusDesc = document.getElementById('statusDesc');
-                const nextEligible = document.getElementById('nextEligible');
-                const bloodTypeSpan = document.getElementById('bloodType');
-                const userName = document.getElementById('userName');
-
-                userName.textContent = `Olá, Pablo! 👋`;
-                bloodTypeSpan.textContent = `A+`;
+                userName.textContent = `Olá, ${data.name || "Doador"}! 👋`;
+                if (data.bloodType) {
+                    userBloodType = data.bloodType;
+                    bloodTypeSpan.textContent = data.bloodType.replace('_', ' ');
+                }
 
                 if (data.isEligible) {
                     statusCard.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-xs";
                     statusTitle.className = "text-xl font-extrabold text-emerald-700 mt-1";
                     statusTitle.textContent = "DISPONÍVEL PARA DOAÇÃO";
                     statusDesc.className = "text-xs text-emerald-600 mt-2";
-                    statusDesc.textContent = "Você já completou o período de inaptidão.";
+                    statusDesc.textContent = data.message || "Você está apto para realizar uma doação!";
                     nextEligible.textContent = "Apto agora!";
+
+                    btnAgendar.disabled = false;
+                    btnAgendar.textContent = "Registrar Nova Doação 🩸";
+                    btnAgendar.className = "w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-xl transition shadow-md cursor-pointer";
                 } else {
                     statusCard.className = "bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center shadow-xs";
                     statusTitle.className = "text-xl font-extrabold text-amber-700 mt-1";
@@ -105,15 +213,40 @@
                     statusDesc.className = "text-xs text-amber-600 mt-2";
                     statusDesc.textContent = data.message;
                     
-                    const dataFormatada = new Date(data.nextEligibleDate).toLocaleDateString('pt-BR');
-                    nextEligible.textContent = dataFormatada;
+                    if (data.nextEligibleDate) {
+                        const dataFormatada = new Date(data.nextEligibleDate).toLocaleDateString('pt-BR');
+                        nextEligible.textContent = dataFormatada;
+                    }
+
+                    btnAgendar.disabled = true;
+                    btnAgendar.textContent = "Aguardando Prazo para Doar ⏳";
+                    btnAgendar.className = "w-full bg-slate-300 text-slate-500 font-semibold py-3 rounded-xl cursor-not-allowed";
                 }
             } catch (error) {
                 console.error("Erro ao conectar com a API:", error);
             }
         }
 
+        function verificarEstadoTela() {
+            const loginSection = document.getElementById('loginSection');
+            const dashboardSection = document.getElementById('dashboardSection');
+            const btnSair = document.getElementById('btnSair');
+
+            if (userId) {
+                loginSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                btnSair.classList.remove('hidden');
+                carregarDadosDoador();
+            } else {
+                loginSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                btnSair.classList.add('hidden');
+            }
+        }
+
         async function registrarDoacao() {
+            if (!userId || !isUserEligible) return;
+
             const btn = document.getElementById('btnAgendar');
             btn.textContent = "Processando...";
             btn.disabled = true;
@@ -121,12 +254,10 @@
             try {
                 const response = await fetch('http://localhost:3000/donations', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         userId: userId,
-                        bloodType: "A_POSITIVE",
+                        bloodType: userBloodType,
                         quantity: 1
                     })
                 });
@@ -141,13 +272,154 @@
             } catch (error) {
                 console.error("Erro de rede:", error);
                 alert("Não foi possível conectar ao servidor.");
-            } finally {
-                btn.textContent = "Registrar Nova Doação 🩸";
-                btn.disabled = false;
             }
         }
 
-        carregarDadosDoador();
+        function trocarDoador() {
+            localStorage.removeItem('hemoapp_user_id');
+            userId = null;
+            userDataCache = null;
+            fecharModal();
+            verificarEstadoTela();
+        }
+
+        function abrirMenuSanduiche() {
+            const modal = document.getElementById('modalInfo');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            title.textContent = "📋 Opções da Conta";
+            content.innerHTML = `
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-500">Gerenciamento da sua sessão no aplicativo:</p>
+                    <button onclick="trocarDoador()" class="w-full text-left p-3 bg-red-50 hover:bg-red-100 text-red-700 font-semibold rounded-xl text-xs transition cursor-pointer flex justify-between items-center">
+                        <span>Sair / Trocar de Conta</span>
+                        <span>🚪</span>
+                    </button>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function abrirModalRecuperacao() {
+            const modal = document.getElementById('modalInfo');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            title.textContent = "🔑 Recuperar Senha";
+            content.innerHTML = `
+                <form onsubmit="enviarRecuperacao(event)" class="space-y-3">
+                    <p class="text-xs text-slate-500">Informe seu e-mail cadastrado e defina uma nova senha:</p>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-1">E-MAIL</label>
+                        <input type="email" id="recEmail" required placeholder="ex: pablo@teste.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-1">NOVA SENHA</label>
+                        <input type="password" id="recNewPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition text-xs cursor-pointer">
+                        Redefinir Senha ➔
+                    </button>
+                </form>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        async function enviarRecuperacao(event) {
+            event.preventDefault();
+            const email = document.getElementById('recEmail').value;
+            const newPassword = document.getElementById('recNewPassword').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, newPassword })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(data.message);
+                    fecharModal();
+                    document.getElementById('loginEmail').value = email;
+                } else {
+                    alert(data.error || "Erro ao redefinir senha.");
+                }
+            } catch (error) {
+                console.error("Erro de rede:", error);
+                alert("Não foi possível conectar ao servidor.");
+            }
+        }
+
+        function destacarAba(abaAtiva) {
+            const btnInicio = document.getElementById('navInicio');
+            const btnHistorico = document.getElementById('navHistorico');
+            const btnPerfil = document.getElementById('navPerfil');
+
+            [btnInicio, btnHistorico, btnPerfil].forEach(btn => {
+                btn.className = "hover:text-red-600 flex flex-col items-center cursor-pointer transition text-slate-500 font-medium";
+            });
+
+            if (abaAtiva === 'inicio') {
+                btnInicio.className = "text-red-600 font-bold flex flex-col items-center cursor-pointer transition";
+            } else if (abaAtiva === 'historico') {
+                btnHistorico.className = "text-red-600 font-bold flex flex-col items-center cursor-pointer transition";
+            } else if (abaAtiva === 'perfil') {
+                btnPerfil.className = "text-red-600 font-bold flex flex-col items-center cursor-pointer transition";
+            }
+        }
+
+        function mudarAba(aba) {
+            fecharModal();
+            destacarAba(aba);
+
+            if (aba === 'inicio') {
+                if (userId) {
+                    carregarDadosDoador();
+                } else {
+                    verificarEstadoTela();
+                }
+                return;
+            }
+
+            if (!userId || !userDataCache) {
+                alert("Faça login com seu e-mail e senha para acessar esta seção.");
+                destacarAba('inicio');
+                return;
+            }
+
+            const modal = document.getElementById('modalInfo');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            if (aba === 'historico') {
+                title.textContent = "📅 Histórico de Doações";
+                content.innerHTML = `
+                    <div class="space-y-2">
+                        <p><strong>Último registro:</strong> Processado com sucesso.</p>
+                        <p><strong>Status atual:</strong> ${isUserEligible ? 'Apto para nova doação' : 'Aguardando período de inaptidão'}.</p>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+            } else if (aba === 'perfil') {
+                title.textContent = "⚙️ Perfil do Doador";
+                content.innerHTML = `
+                    <div class="space-y-2">
+                        <p><strong>Nome:</strong> ${userDataCache.name}</p>
+                        <p><strong>Tipo Sanguíneo:</strong> ${userDataCache.bloodType.replace('_', ' ')}</p>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById('modalInfo').classList.add('hidden');
+        }
+
+        verificarEstadoTela();
     </script>
 </body>
 </html>
