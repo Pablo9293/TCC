@@ -1,6 +1,8 @@
+import { BloodType } from '@prisma/client';
+
 export interface DonationData {
   userId: string;
-  bloodType: string;
+  bloodType: BloodType;
   quantity: number;
 }
 
