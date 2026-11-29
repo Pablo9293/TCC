@@ -3,11 +3,8 @@ import cors from 'cors';
 import { UserController } from './controllers/UserController';
 import { NotificationController } from './controllers/NotificationController';
 import { StockController } from './controllers/StockController';
+import { DonationController } from './controllers/DonationController';
 
-// Imports dos Padrões de Projeto (Observer & Strategy)
-import { DonationSubject } from './observers/DonationSubject';
-import { StockObserver } from './observers/StockObserver';
-import { NotificationObserver } from './observers/NotificationObserver';
 import { prisma } from './lib/prisma';
 
 const app = express();
@@ -15,6 +12,7 @@ const app = express();
 const userController = new UserController();
 const notificationController = new NotificationController();
 const stockController = new StockController();
+const donationController = new DonationController();
 
 app.use(cors());
 app.use(express.json());
@@ -117,51 +115,8 @@ app.get('/users/:id/eligibility', async (req, res) => {
 // Isso garante que preferredChannel e phone sejam devolvidos corretamente!
 app.get('/donors', (req, res) => userController.listDonors(req, res));
 
-// 4. Rota para Registrar Nova Doação utilizando o Padrão Observer & Strategy
-app.post('/donations', async (req, res) => {
-    const { userId, bloodType, quantity } = req.body;
-
-    if (!userId || !bloodType) {
-        return res.status(400).json({ error: "userId e bloodType são obrigatórios." });
-    }
-
-    try {
-        const qtdBolsas = quantity || 1;
-
-        // 1. Registra a doação na tabela Donation
-        const newDonation = await prisma.donation.create({
-            data: {
-                userId,
-                donationDate: new Date()
-            }
-        });
-
-        // 2. Aplicação do Padrão OBSERVER:
-        const donationSubject = new DonationSubject();
-
-        // Inscreve o observador que atualiza o estoque na tabela Stock
-        donationSubject.subscribe(new StockObserver());
-
-        // Inscreve o observador que gerencia as notificações dinamicamente com base no perfil do usuário
-        donationSubject.subscribe(new NotificationObserver());
-
-        // Dispara o evento notificando todos os observadores inscritos
-        await donationSubject.notify({
-            userId,
-            bloodType,
-            quantity: qtdBolsas
-        });
-
-        res.status(201).json({
-            message: "Doação registrada, estoque atualizado e notificação enviada com sucesso!",
-            donation: newDonation
-        });
-
-    } catch (error) {
-        console.error("Erro ao registrar doação:", error);
-        res.status(500).json({ error: "Erro interno ao registrar doação." });
-    }
-});
+// 4. Rota para Registrar Nova Doação (aciona o Observer: estoque e agradecimento)
+app.post('/donations', (req, res) => donationController.register(req, res));
 
 // 5. Rota Unificada para Disparo de Notificação (Suporta e-mail, SMS e WhatsApp via Strategy)
 app.post('/notifications', (req, res) => notificationController.send(req, res));
