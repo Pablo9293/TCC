@@ -1,4 +1,5 @@
 import { NotificationStrategy } from './NotificationStrategy';
+import { NotificationResult } from '../types/notification';
 
 export class NotificationContext {
   private strategy: NotificationStrategy;
@@ -11,7 +12,7 @@ export class NotificationContext {
     this.strategy = strategy;
   }
 
-  public async executeNotification(recipient: string, message: string): Promise<boolean> {
-    return await this.strategy.send(recipient, message);
+  public async executeNotification(recipient: string, message: string, subject?: string): Promise<NotificationResult> {
+    return await this.strategy.send(recipient, message, subject);
   }
 }

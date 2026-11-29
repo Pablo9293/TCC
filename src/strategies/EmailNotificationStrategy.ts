@@ -1,16 +1,13 @@
 import { NotificationStrategy } from './NotificationStrategy';
+import { NotificationResult } from '../types/notification';
 import { sendEmailNotification } from '../services/emailService';
 
 export class EmailNotificationStrategy implements NotificationStrategy {
-  async send(recipient: string, message: string): Promise<boolean> {
-    console.log(`[STRATEGY: EMAIL] A disparar e-mail para ${recipient}...`);
-    
-    const result = await sendEmailNotification(
-      recipient,
-      'Alerta HemoApp - Doação de Sangue',
-      message
-    );
+  async send(recipient: string, message: string, subject = 'Alerta HemoApp - Doação de Sangue'): Promise<NotificationResult> {
+    console.log(`[STRATEGY: EMAIL] Disparando e-mail para ${recipient}...`);
 
-    return result.success;
+    const result = await sendEmailNotification(recipient, subject, message);
+
+    return { success: result.success, previewUrl: result.previewUrl || null };
   }
 }
