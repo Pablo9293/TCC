@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { UserController } from './controllers/UserController';
 import { NotificationController } from './controllers/NotificationController';
+import { StockController } from './controllers/StockController';
 
 // Imports dos Padrões de Projeto (Observer & Strategy)
 import { DonationSubject } from './observers/DonationSubject';
@@ -13,6 +14,7 @@ const app = express();
 
 const userController = new UserController();
 const notificationController = new NotificationController();
+const stockController = new StockController();
 
 app.use(cors());
 app.use(express.json());
@@ -56,32 +58,8 @@ app.post('/forgot-password', async (req, res) => {
     }
 });
 
-// 1. Rota de Estoque (Gestor) - Retorna todos os tipos sanguíneos com limiar de 15 bolsas para crítico
-app.get('/stock', async (req, res) => {
-    try {
-        const bloodTypes = ['A_POSITIVE', 'A_NEGATIVE', 'B_POSITIVE', 'B_NEGATIVE', 'AB_POSITIVE', 'AB_NEGATIVE', 'O_POSITIVE', 'O_NEGATIVE'];
-        
-        // Busca o estoque atual registrado no banco
-        const existingStocks = await prisma.stock.findMany();
-
-        // Mapeia para garantir que todos os tipos apareçam, aplicando o limiar de 15 bolsas
-        const completeStock = bloodTypes.map(type => {
-            const found = existingStocks.find(s => s.bloodType === type);
-            const quantity = found ? found.quantity : 0;
-            return {
-                id: found ? found.id : `virtual-${type}`,
-                bloodType: type,
-                quantity: quantity,
-                status: quantity < 15 ? 'CRÍTICO' : 'ESTÁVEL'
-            };
-        });
-
-        res.json(completeStock);
-    } catch (error) {
-        console.error("Erro ao buscar estoque:", error);
-        res.status(500).json({ error: "Erro interno ao buscar o estoque." });
-    }
-});
+// 1. Rota de Estoque (Gestor) - Retorna todos os tipos sanguíneos, classificando como crítico abaixo do limiar configurado
+app.get('/stock', (req, res) => stockController.list(req, res));
 
 // 2. Rota de Elegibilidade do Doador Individual (com Nome e Tipo Sanguíneo)
 app.get('/users/:id/eligibility', async (req, res) => {
