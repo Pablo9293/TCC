@@ -34,59 +34,7 @@ app.post('/forgot-password', (req, res) => userController.resetPassword(req, res
 // 1. Rota de Estoque (Gestor) - Retorna todos os tipos sanguíneos, classificando como crítico abaixo do limiar configurado
 app.get('/stock', (req, res) => stockController.list(req, res));
 
-// 2. Rota de Elegibilidade do Doador Individual (com Nome e Tipo Sanguíneo)
-app.get('/users/:id/eligibility', async (req, res) => {
-    const { id } = req.params;
-
-    try {
-        const user = await prisma.user.findUnique({
-            where: { id },
-            include: { donations: { orderBy: { donationDate: 'desc' }, take: 1 } }
-        });
-
-        if (!user) {
-            return res.status(404).json({ error: "Usuário não encontrado." });
-        }
-
-        const lastDonation = user.donations[0];
-        
-        // Se o usuário nunca doou, exibe mensagem limpa para primeira doação
-        if (!lastDonation) {
-            return res.json({
-                name: user.name,
-                bloodType: user.bloodType,
-                isEligible: true,
-                message: "Você está apto para realizar a sua primeira doação!"
-            });
-        }
-
-        const lastDate = new Date(lastDonation.donationDate);
-        const today = new Date();
-        
-        // Regra: Período de inaptidão de 60 dias
-        const nextEligibleDate = new Date(lastDate);
-        nextEligibleDate.setDate(nextEligibleDate.getDate() + 60);
-
-        const isEligible = today >= nextEligibleDate;
-
-        res.json({
-            name: user.name,
-            bloodType: user.bloodType,
-            isEligible,
-            lastDonationDate: lastDate,
-            nextEligibleDate,
-            message: isEligible 
-                ? "Você já completou o período de inaptidão e está apto para uma nova doação!" 
-                : `Você só estará apto a doar a partir de ${nextEligibleDate.toLocaleDateString('pt-BR')}.`
-        });
-
-    } catch (error) {
-        console.error("Erro ao verificar elegibilidade:", error);
-        res.status(500).json({ error: "Erro interno ao verificar elegibilidade." });
-    }
-});
-
-// 2b. Novas rotas do intervalo mínimo e do histórico (as telas migram para elas nos próximos passos)
+// 2. Rotas do intervalo minimo para nova doacao e do historico de doacoes
 app.get('/users/:id/donation-status', (req, res) => userController.donationStatus(req, res));
 app.get('/users/:id/donations', (req, res) => userController.donationHistory(req, res));
 
