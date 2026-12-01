@@ -84,8 +84,8 @@
                         <span id="bloodType" class="font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded">-</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-slate-500">Próxima Doação Apta:</span>
-                        <span id="nextEligible" class="font-medium text-slate-800">-</span>
+                        <span class="text-slate-500">Data estimada para nova doação:</span>
+                        <span id="nextDonation" class="font-medium text-slate-800">-</span>
                     </div>
                 </div>
 
@@ -129,7 +129,7 @@
     <script>
         let userId = localStorage.getItem('hemoapp_user_id');
         let userBloodType = "A_POSITIVE";
-        let isUserEligible = false;
+        let isIntervalCompleted = false;
         let userDataCache = null;
 
         async function fazerLogin(event) {
@@ -172,13 +172,13 @@
             const statusCard = document.getElementById('statusCard');
             const statusTitle = document.getElementById('statusTitle');
             const statusDesc = document.getElementById('statusDesc');
-            const nextEligible = document.getElementById('nextEligible');
+            const nextDonation = document.getElementById('nextDonation');
             const bloodTypeSpan = document.getElementById('bloodType');
             const userName = document.getElementById('userName');
             const btnAgendar = document.getElementById('btnAgendar');
 
             try {
-                const response = await fetch(`http://localhost:3000/users/${userId}/eligibility`);
+                const response = await fetch(`http://localhost:3000/users/${userId}/donation-status`);
                 
                 if (!response.ok) {
                     trocarDoador();
@@ -187,7 +187,7 @@
 
                 const data = await response.json();
                 userDataCache = data;
-                isUserEligible = data.isEligible;
+                isIntervalCompleted = data.intervalCompleted;
 
                 userName.textContent = `Olá, ${data.name || "Doador"}! 👋`;
                 if (data.bloodType) {
@@ -195,13 +195,13 @@
                     bloodTypeSpan.textContent = data.bloodType.replace('_', ' ');
                 }
 
-                if (data.isEligible) {
+                if (data.intervalCompleted) {
                     statusCard.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-xs";
                     statusTitle.className = "text-xl font-extrabold text-emerald-700 mt-1";
-                    statusTitle.textContent = "DISPONÍVEL PARA DOAÇÃO";
+                    statusTitle.textContent = "INTERVALO MÍNIMO CUMPRIDO";
                     statusDesc.className = "text-xs text-emerald-600 mt-2";
-                    statusDesc.textContent = data.message || "Você está apto para realizar uma doação!";
-                    nextEligible.textContent = "Apto agora!";
+                    statusDesc.textContent = data.message || "O intervalo mínimo para nova doação foi cumprido.";
+                    nextDonation.textContent = data.estimatedNextDonationDate ? new Date(data.estimatedNextDonationDate).toLocaleDateString('pt-BR') : "Sem doações registradas";
 
                     btnAgendar.disabled = false;
                     btnAgendar.textContent = "Registrar Nova Doação 🩸";
@@ -209,17 +209,17 @@
                 } else {
                     statusCard.className = "bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center shadow-xs";
                     statusTitle.className = "text-xl font-extrabold text-amber-700 mt-1";
-                    statusTitle.textContent = "AGUARDANDO PRAZO";
+                    statusTitle.textContent = "AGUARDANDO INTERVALO MÍNIMO";
                     statusDesc.className = "text-xs text-amber-600 mt-2";
                     statusDesc.textContent = data.message;
                     
-                    if (data.nextEligibleDate) {
-                        const dataFormatada = new Date(data.nextEligibleDate).toLocaleDateString('pt-BR');
-                        nextEligible.textContent = dataFormatada;
+                    if (data.estimatedNextDonationDate) {
+                        const dataFormatada = new Date(data.estimatedNextDonationDate).toLocaleDateString('pt-BR');
+                        nextDonation.textContent = dataFormatada;
                     }
 
                     btnAgendar.disabled = true;
-                    btnAgendar.textContent = "Aguardando Prazo para Doar ⏳";
+                    btnAgendar.textContent = "Aguardando intervalo mínimo ⏳";
                     btnAgendar.className = "w-full bg-slate-300 text-slate-500 font-semibold py-3 rounded-xl cursor-not-allowed";
                 }
             } catch (error) {
@@ -245,7 +245,7 @@
         }
 
         async function registrarDoacao() {
-            if (!userId || !isUserEligible) return;
+            if (!userId || !isIntervalCompleted) return;
 
             const btn = document.getElementById('btnAgendar');
             btn.textContent = "Processando...";
@@ -396,13 +396,21 @@
 
             if (aba === 'historico') {
                 title.textContent = "📅 Histórico de Doações";
-                content.innerHTML = `
-                    <div class="space-y-2">
-                        <p><strong>Último registro:</strong> Processado com sucesso.</p>
-                        <p><strong>Status atual:</strong> ${isUserEligible ? 'Apto para nova doação' : 'Aguardando período de inaptidão'}.</p>
-                    </div>
-                `;
+                content.innerHTML = `<p class="text-slate-500">Carregando...</p>`;
                 modal.classList.remove('hidden');
+                fetch(`http://localhost:3000/users/${userId}/donations`)
+                    .then(r => r.json())
+                    .then(h => {
+                        const itens = (h.donations || []).map(d =>
+                            `<li>${new Date(d.donationDate).toLocaleDateString('pt-BR')}</li>`).join('');
+                        content.innerHTML = `
+                            <div class="space-y-2">
+                                <p><strong>Total de doações registradas:</strong> ${h.total ?? 0}</p>
+                                ${itens ? `<ul class="list-disc pl-5">${itens}</ul>` : '<p>Nenhuma doação registrada.</p>'}
+                                <p><strong>Situação do intervalo mínimo:</strong> ${isIntervalCompleted ? 'cumprido' : 'ainda não cumprido'}.</p>
+                            </div>`;
+                    })
+                    .catch(() => { content.innerHTML = `<p>Não foi possível carregar o histórico.</p>`; });
             } else if (aba === 'perfil') {
                 title.textContent = "⚙️ Perfil do Doador";
                 content.innerHTML = `
