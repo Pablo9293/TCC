@@ -33,7 +33,7 @@
         <!-- SEÇÃO 1: DASHBOARD (Estoque) -->
         <section id="sec-dashboard" class="space-y-6">
             <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Visão Geral dos Estoques</h2>
+                <h2 class="text-2xl font-bold">Visão Geral dos Estoques</h2>
                 <button onclick="carregarDadosPainel()" class="text-sm text-slate-600 hover:text-blue-700 bg-white px-3 py-1.5 rounded border border-slate-200 shadow-xs flex items-center gap-1.5 cursor-pointer font-medium transition">
                     Sincronizado com API 🔄
                 </button>
@@ -42,49 +42,49 @@
             <!-- Grid de Estoque Dinâmico -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
                 <!-- A+ -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A+</span><span id="dot-A_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-A_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-A_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- A- -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">A-</span><span id="dot-A_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-A_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-A_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- O+ -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O+</span><span id="dot-O_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-O_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-O_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- O- -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">O-</span><span id="dot-O_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-O_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-O_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- B+ -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B+</span><span id="dot-B_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-B_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-B_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- B- -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">B-</span><span id="dot-B_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-B_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-B_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- AB+ -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB+</span><span id="dot-AB_POSITIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-AB_POSITIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-AB_POSITIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
                 </div>
                 <!-- AB- -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                <div class="bg-white text-slate-800 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div class="flex justify-between items-center"><span class="font-bold text-lg text-slate-700">AB-</span><span id="dot-AB_NEGATIVE" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span></div>
                     <div class="my-2"><span id="stock-AB_NEGATIVE" class="text-2xl font-extrabold">-</span> <span class="text-xs text-slate-400">bolsas</span></div>
                     <span id="status-AB_NEGATIVE" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded w-fit">Carregando</span>
@@ -94,11 +94,11 @@
 
         <!-- SEÇÃO 2: DOADORES -->
         <section id="sec-doadores" class="hidden space-y-6">
-            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
+            <div class="bg-white text-slate-800 rounded-xl border border-slate-200 shadow-xs p-6">
                 <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-slate-900">Gerenciamento de Doadores Cadastrados</h3>
-                        <p class="text-sm text-slate-500">Visualização de elegibilidade e histórico recente de doações.</p>
+                        <p class="text-sm text-slate-500">Visualização do intervalo mínimo para nova doação e do histórico recente.</p>
                     </div>
                 </div>
                 <div class="overflow-x-auto">
@@ -124,14 +124,14 @@
 
         <!-- SEÇÃO 3: CAMPANHAS -->
         <section id="sec-campanhas" class="hidden space-y-6">
-            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6 max-w-2xl mx-auto">
+            <div class="bg-white text-slate-800 rounded-xl border border-slate-200 shadow-xs p-6 max-w-2xl mx-auto">
                 <h3 class="text-xl font-bold text-slate-900 mb-2">Criar Campanha de Doação</h3>
                 <p class="text-sm text-slate-500 mb-6">Dispare chamadas direcionadas para estoques específicos ou em estado crítico.</p>
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Tipo Sanguíneo Alvo</label>
                         <select id="campanha-tiposanguineo" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600 bg-white">
-                            <option value="TODOS">Todos os Tipos Sanguíneos (Aptos)</option>
+                            <option value="TODOS">Todos os Tipos Sanguíneos (intervalo mínimo cumprido)</option>
                             <option value="A_POSITIVE">A+</option>
                             <option value="A_NEGATIVE">A-</option>
                             <option value="O_POSITIVE">O+</option>
@@ -150,8 +150,8 @@
                         <label class="block text-sm font-medium text-slate-700 mb-1">Mensagem de Convocação</label>
                         <textarea id="campanha-msg" rows="4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-600">A Santa Casa do Rio Grande necessita com urgência de sangue do tipo selecionado. Sua ajuda é muito importante!</textarea>
                     </div>
-                    <button onclick="dispararAlertaMassa()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg transition cursor-pointer shadow-xs">
-                        Disparar Campanha Direcionada 🚀
+                    <button id="btn-campanha" onclick="dispararAlertaMassa()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg transition cursor-pointer shadow-xs">
+                        Disparar Campanha Direcionada
                     </button>
                 </div>
             </div>
@@ -159,7 +159,7 @@
 
         <!-- SEÇÃO 4: CONFIGURAÇÕES (Dark Mode) -->
         <section id="sec-configuracoes" class="hidden space-y-6">
-            <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6 max-w-xl mx-auto">
+            <div class="bg-white text-slate-800 rounded-xl border border-slate-200 shadow-xs p-6 max-w-xl mx-auto">
                 <h3 class="text-xl font-bold text-slate-900 mb-4">Configurações do Sistema</h3>
                 <div class="flex items-center justify-between py-3 border-b border-slate-100">
                     <div>
@@ -244,9 +244,9 @@
 
             tbody.innerHTML = doadores.map(d => {
                 const formatBlood = d.bloodType ? d.bloodType.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') : '-';
-                const statusBadge = d.isEligible
-                    ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold text-xs">Apto</span>`
-                    : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold text-xs">Inapto (Resguardo)</span>`;
+                const statusBadge = d.intervalCompleted
+                    ? `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold text-xs">Intervalo cumprido</span>`
+                    : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold text-xs">Aguardando intervalo</span>`;
 
                 return `
                     <tr class="hover:bg-slate-50">
@@ -304,18 +304,23 @@ async function dispararAlertaMassa() {
         const subject = document.getElementById('campanha-titulo').value;
         const message = document.getElementById('campanha-msg').value;
 
+        // Evita disparo duplicado (duplo clique) enquanto a campanha é processada
+        const btnCampanha = document.getElementById('btn-campanha');
+        if (btnCampanha.disabled) return;
+        btnCampanha.disabled = true;
+
         try {
             const responseDoadores = await fetch('http://localhost:3000/donors');
             const doadores = await responseDoadores.json();
 
-            // 1. Filtra por elegibilidade (Apto) E por Tipo Sanguíneo selecionado
-            let doadoresFiltrados = doadores.filter(d => d.isEligible);
+            // 1. Filtra por intervalo mínimo cumprido E por Tipo Sanguíneo selecionado
+            let doadoresFiltrados = doadores.filter(d => d.intervalCompleted);
             if (tipoSanguineo !== "TODOS") {
                 doadoresFiltrados = doadoresFiltrados.filter(d => d.bloodType === tipoSanguineo);
             }
 
             if (doadoresFiltrados.length === 0) {
-                alert(`Nenhum doador apto encontrado para o tipo sanguíneo selecionado (${tipoSanguineo}).`);
+                alert(`Nenhum doador com intervalo mínimo cumprido encontrado para o tipo sanguíneo selecionado (${tipoSanguineo}).`);
                 return;
             }
 
@@ -342,12 +347,14 @@ async function dispararAlertaMassa() {
                 }
             }
 
-            alert(`Campanha enviada com sucesso! ${enviados} doador(es) apto(s) notificado(s) respeitando seus canais preferenciais.`);
+            alert(`Campanha processada: ${enviados} de ${doadoresFiltrados.length} doador(es) notificado(s) pelo canal preferencial.`);
             carregarDadosPainel();
 
         } catch (error) {
             console.error("Erro de rede:", error);
             alert("Erro ao conectar com o servidor para disparar a campanha.");
+        } finally {
+            btnCampanha.disabled = false;
         }
     }
 
