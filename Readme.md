@@ -95,7 +95,7 @@ TCC/
 ## Como executar
 
 ### Pré-requisitos
-- Node.js 18 ou superior e npm.
+-  Node.js e npm (projeto desenvolvido com a versão 25.8.0; o Express 5 exige ao menos a versão 18).
 - PostgreSQL em execução e um banco criado para o projeto.
 
 ### Passo a passo
