@@ -1,140 +1,172 @@
-# 🩸 HemoApp - Sistema Integrado de Gestão de Hemocentros e Doações de Sangue
+# HemoApp – Sistema para Gestão e Captação Multicanal de Doadores de Sangue
 
-> **Trabalho de Conclusão de Curso (TCC)** — Tecnologia em Análise e Desenvolvimento de Sistemas (TADS)  
-> **Autor:** Pablo dos Santos Cupertino  
-> **Tecnologias:** Node.js | TypeScript | Prisma ORM | PostgreSQL / SQLite | Express | HTML5 / JavaScript (ES6)
-
----
-
-## 📌 Visão Geral do Sistema
-
-O **HemoApp** é uma plataforma web desenvolvida para otimizar o fluxo de captação de sangue e gestão de estoques em hemocentros. O sistema conecta doadores e gestores em tempo real, aplicando arquitetura em camadas e **Padrões de Projeto (Design Patterns GoF)** para garantir escalabilidade, desacoplamento e manutenibilidade do código.
+> **Trabalho de Conclusão de Curso (TCC)** – Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (TADS)
+> **Autor:** Pablo dos Santos Cupertino
+> **Orientadora:** Beatriz Conceição da Costa
+> **Instituição:** Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Sul – Campus Rio Grande
+> **Tecnologias:** Node.js | TypeScript | Express | Prisma ORM | PostgreSQL | Nodemailer | HTML, Tailwind CSS e JavaScript
 
 ---
 
-## 🏗️ Padrões de Projeto Implementados
+## Visão geral
 
-### 1. 🎯 Padrão *Strategy* (Notificação Multicanal)
-Permite o disparo dinâmico de notificações adaptadas ao canal de preferência cadastrado por cada doador (`EMAIL`, `SMS` ou `WHATSAPP`).
-* **`NotificationStrategy`**: Interface genérica para envio de mensagens.
-* **`EmailNotificationStrategy`**: Implementa integração com serviço de e-mail (ex: Ethereal/Nodemailer).
-* **`SMSNotificationStrategy`**: Simula a entrega de mensagens via SMS.
-* **`WhatsAppNotificationStrategy`**: Processa e formata mensagens direcionadas ao WhatsApp.
-* **`NotificationContext`**: Executa a estratégia correta em tempo de execução com base no perfil do usuário.
+O **HemoApp** é um protótipo acadêmico de plataforma web que reúne, em um único ambiente, a gestão de doadores, o histórico de doações, o acompanhamento do estoque por tipo sanguíneo, a verificação do intervalo mínimo entre doações e o envio de notificações pelo canal preferencial de cada doador.
 
-### 2. 👁️ Padrão *Observer* (Ações Reativas à Doação)
-Garante o desacoplamento das ações executadas imediatamente após o registro de uma doação (`POST /donations`).
-* **`DonationSubject`**: Mantém a lista de observadores e notifica as alterações.
-* **`StockObserver`**: Incrementa automaticamente a quantidade de bolsas de sangue no estoque (`Stock`) para o tipo doado.
-* **`NotificationObserver`**: Dispara uma notificação automática de agradecimento e confirmação ao doador utilizando o padrão *Strategy*.
+O protótipo foi desenvolvido sem entrevistas com profissionais de hemocentros e sem avaliação em ambiente real. **Não realiza triagem clínica** e não determina a aptidão do doador: verifica apenas se o intervalo mínimo desde a última doação foi cumprido.
 
 ---
 
-## ⚙️ Regras de Negócio e Funcionalidades
+## Arquitetura
 
-### 🩸 Painel do Doador (`telaDoador.html`)
-* **Cadastro e Autenticação:** Registro individual com seleção do tipo sanguíneo e canal preferencial de comunicação (`EMAIL`, `SMS`, `WHATSAPP`).
-* **Consulta de Elegibilidade:** Verificação em tempo real sobre a aptidão para realizar doação.
-* **Bloqueio por Resguardo:** Cálculo de **60 dias de inaptidão temporária** a partir da data da última doação registrada.
-* **Histórico do Doador:** Exibição da última doação e previsão exata para a próxima doação apta.
+O código segue uma arquitetura em camadas fluindo de Controller para Service e, conforme a operação, para uma Strategy ou para o Prisma:
 
-### 📊 Painel do Gestor (`telaGestor.html`)
-* **Gerenciamento de Estoque Critico:** Monitoramento contínuo com alerta automático para tipos sanguíneos abaixo do limiar de segurança (15 bolsas).
-* **Painel de Doadores Cadastrados:** Visualização da elegibilidade atual, histórico de doação recente e canal de contato de cada doador.
-* **Disparo de Campanhas em Massa:** Envio direcionado de mensagens de convocação urgente por tipo sanguíneo (ex: `AB-`), respeitando estritamente o canal preferencial de cada doador apto.
+| Camada | Responsabilidade |
+| --- | --- |
+| Apresentação | Duas páginas HTML (`telaDoador.html` e `telaGestor.html`) que consomem a API |
+| API / Controle | Servidor Express, rotas e controladores |
+| Serviços e regras | Doações, estoque, intervalo mínimo e notificações |
+| Persistência | Prisma ORM sobre PostgreSQL |
+| Integrações externas | Nodemailer (e-mail de teste com Ethereal); SMS e WhatsApp simulados |
+
+### Padrões de projeto
+
+**Strategy (notificação multicanal).** Isola o comportamento de cada canal (`EMAIL`, `SMS`, `WHATSAPP`).
+- `NotificationStrategy`: contrato comum de envio.
+- `EmailNotificationStrategy`, `SMSNotificationStrategy` e `WhatsAppNotificationStrategy`: estratégias concretas.
+- `NotificationContext`: recebe uma estratégia e delega a ela o envio.
+- `strategyRegistry`: associa cada canal à sua estratégia.
+
+**Observer (ações após o registro de uma doação).** Desacopla o registro da doação das ações que ocorrem depois dele.
+- `DonationSubject`: mantém os observadores e os notifica.
+- `StockObserver`: atualiza o estoque do tipo sanguíneo doado.
+- `NotificationObserver`: envia o agradecimento ao doador usando a Strategy.
 
 ---
 
-## 🛠️ Tecno-Stack e Arquitetura do Backend
+## Funcionalidades
 
-* **Linguagem:** TypeScript
-* **Runtime:** Node.js
-* **Framework Web:** Express
-* **ORM:** Prisma ORM
-* **Banco de Dados:** PostgreSQL / SQLite
-* **Estilos & UI:** HTML5 semântico, CSS3 e JavaScript Vanilla no frontend
+### Painel do doador (`telaDoador.html`)
+- Cadastro e login, com tipo sanguíneo, telefone e canal preferencial.
+- Consulta da situação do intervalo mínimo e da **data estimada para nova doação**.
+- Registro de doação, desabilitado enquanto o intervalo mínimo não for cumprido.
+- Histórico de doações, da mais recente para a mais antiga.
+
+### Painel do gestor (`telaGestor.html`)
+- Estoque por tipo sanguíneo, com classificação ESTÁVEL ou CRÍTICO (menos de 15 bolsas).
+- Lista de doadores com tipo sanguíneo, última doação e situação do intervalo mínimo.
+- Campanhas de convocação por tipo sanguíneo, enviadas apenas a doadores com intervalo mínimo cumprido, pelo canal preferencial de cada um.
+- Modo escuro, em Configurações.
+
+### Regras do protótipo
+- **Intervalo mínimo:** 60 dias para todos os doadores, definido em `src/config/rules.ts`. É uma simplificação: a norma do Ministério da Saúde distingue 2 meses para homens e 3 meses para mulheres, com limite anual de doações (BRASIL, 2017, Anexo IV, art. 37).
+- **Estoque crítico:** menos de 15 bolsas. Valor definido para a prototipação, configurável pela variável de ambiente `CRITICAL_STOCK_THRESHOLD`; não corresponde a um critério normativo de hemocentro.
+- **Canais:** o e-mail é enviado por Nodemailer com o serviço de testes Ethereal (não entrega mensagens a destinatários reais; o terminal mostra um link para visualizar a mensagem). SMS e WhatsApp são **simulados**: a mensagem é exibida no console do servidor.
 
 ---
 
-## 📁 Estrutura do Projeto
+## Estrutura do projeto
 
 ```text
 TCC/
 ├── prisma/
-│   └── schema.prisma            # Schemas e Models do Banco de Dados
+│   ├── schema.prisma                 # Modelos do banco de dados
+│   └── migrations/                   # Migrações
 ├── src/
-│   ├── controllers/
-│   │   ├── NotificationController.ts # Endpoint unificado de notificações
-│   │   └── UserController.ts         # Métodos de autenticação e listagem de doadores
+│   ├── config/
+│   │   └── rules.ts                  # Intervalo mínimo e limiar de estoque crítico
+│   ├── controllers/                  # User, Donation, Stock e Notification
+│   ├── errors/                       # Erro de negócio com código HTTP
 │   ├── lib/
-│   │   └── prisma.ts            # Instância global do Prisma Client
-│   ├── observers/
-│   │   ├── DonationObserver.ts   # Interface dos observadores
-│   │   ├── DonationSubject.ts    # Subject (Notificador central)
-│   │   ├── NotificationObserver.ts # Observador de envio de mensagens
-│   │   └── StockObserver.ts      # Observador de atualização de estoque
-│   ├── services/
-│   │   └── emailService.ts       # Serviço auxiliar de integração de e-mail
-│   ├── strategies/
-│   │   ├── EmailNotificationStrategy.ts
-│   │   ├── NotificationContext.ts
-│   │   ├── NotificationStrategy.ts
-│   │   ├── SMSNotificationStrategy.ts
-│   │   └── WhatsAppNotificationStrategy.ts
-│   └── server.ts                 # Configuração das rotas HTTP Express
-├── telaDoador.html               # Frontend - SPA Doador
-├── telaGestor.html               # Frontend - SPA Gestor
+│   │   └── prisma.ts                 # Instância compartilhada do Prisma Client
+│   ├── observers/                    # Subject, contrato e observadores
+│   ├── services/                     # Doações, estoque, intervalo, notificações e e-mail
+│   ├── strategies/                   # Contrato, contexto, estratégias e registro
+│   ├── types/
+│   │   └── notification.ts           # Tipo dos canais de notificação
+│   └── server.ts                     # Registro das rotas
+├── telaDoador.html                   # Interface do doador
+├── telaGestor.html                   # Interface do gestor
 ├── package.json
 └── tsconfig.json
+```
 
-Como Executar o Projeto
-1. Pré-requisitos
-Node.js versão 18+ instalada.
+---
 
-Gerenciador de pacotes npm ou yarn.
+## Como executar
 
-2. Passo a Passo
-# Clone o repositório
-$ git clone [https://github.com/Pablo9293/TCC](https://github.com/Pablo9293/TCC)
+### Pré-requisitos
+- Node.js 18 ou superior e npm.
+- PostgreSQL em execução e um banco criado para o projeto.
 
-# Acesse a pasta do projeto
-$ cd TCC
+### Passo a passo
 
-# Instale as dependências
-$ npm install
+```bash
+# Clonar o repositório
+git clone https://github.com/Pablo9293/TCC
+cd TCC
 
-# Execute as migrações do Prisma para criar o banco de dados
-$ npx prisma migrate dev
+# Instalar as dependências
+npm install
+```
 
-# (Opcional) Inicie o Prisma Studio para visualizar o banco
-$ npx prisma studio
+Crie um arquivo `.env` na raiz do projeto:
 
-# Inicie o servidor em modo de desenvolvimento
-$ npm run dev
+```env
+DATABASE_URL="postgresql://USUARIO:SENHA@localhost:5432/NOME_DO_BANCO"
 
-O servidor backend estará disponível em http://localhost:3000.
+# Opcionais
+PORT=3000
+CRITICAL_STOCK_THRESHOLD=15
+```
 
- Principais Endpoints da API
+Depois:
 
-----------------------------------------------------------------------------------------------------------------------
- Método        |Rota           | Descrição                                                                            |
- -------       |------------------------------------------------------------------------------------------------------
- Post          |/users         |Cadastra um novo doador ou gestor com canal preferencial.
- ---------------------------------------------------------------------------------------------------------------------|                             
- POST          |/login         |Autentica o usuário no sistema.   
- ---------------------------------------------------------------------------------------------------------------------|                                                    
- GET           |/donors        |Lista todos os doadores, calculando a elegibilidade (resguardo) e canal preferencial. |
-----------------------------------------------------------------------------------------------------------------------|
-|GET           |/stock         |Retorna a quantidade atual de bolsas e status do estoque por tipo sanguíneo.          |
-----------------------------------------------------------------------------------------------------------------------|
-|POST          |/donations     |Registra uma nova doação acionando os padrões Observer e Strategy.                    |
-----------------------------------------------------------------------------------------------------------------------|
-|POST          |/notifications |Dispara notificação direta respeitando a Strategy solicitada.                         |
-----------------------------------------------------------------------------------------------------------------------|
+```bash
+# Criar as tabelas do banco
+npx prisma migrate dev
 
-Autor
-Pablo dos Santos Cupertino
+# (Opcional) Visualizar o banco no Prisma Studio
+npx prisma studio
 
+# Iniciar o servidor em modo de desenvolvimento
+npm run dev
+```
+
+A API fica disponível em `http://localhost:3000`. Para usar as interfaces, abra `telaDoador.html` e `telaGestor.html` no navegador (por exemplo, com a extensão Live Preview do VS Code).
+
+> **Observação:** o gestor é criado diretamente no banco de dados; o cadastro pela aplicação cria apenas usuários com perfil de doador. O estoque de um tipo sanguíneo é criado na primeira doação desse tipo.
+
+---
+
+## Principais endpoints da API
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| POST | `/users` | Cadastra doador com canal preferencial |
+| POST | `/login` | Autentica por e-mail e senha |
+| POST | `/forgot-password` | Redefine a senha a partir do e-mail cadastrado |
+| GET | `/users/:id/donation-status` | Informa se o intervalo mínimo foi cumprido e a data estimada para nova doação |
+| GET | `/users/:id/donations` | Histórico de doações, da mais recente para a mais antiga |
+| GET | `/donors` | Lista doadores com tipo sanguíneo, última doação, situação do intervalo e canal preferencial |
+| GET | `/stock` | Estoque por tipo sanguíneo, com a classificação ESTÁVEL ou CRÍTICO |
+| POST | `/donations` | Registra a doação e aciona os observadores (estoque e agradecimento) |
+| POST | `/notifications` | Envia uma notificação pelo canal informado ou, na ausência dele, pelo canal preferencial |
+
+---
+
+## Limitações do protótipo
+
+- Senhas armazenadas sem hash, sem autenticação por token e sem autorização por perfil; a página do gestor é acessada diretamente, sem etapa de login.
+- Verificação do intervalo mínimo feita na interface, e não no registro pela API.
+- Intervalo único de 60 dias, sem considerar sexo do doador nem limite anual de doações.
+- SMS e WhatsApp simulados; e-mail apenas em ambiente de teste (Ethereal).
+- Testes funcionais realizados manualmente; não há suíte de testes automatizados.
+
+---
+
+## Autor
+
+**Pablo dos Santos Cupertino**
 Graduando em Tecnologia em Análise e Desenvolvimento de Sistemas (TADS)
+Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Sul – Campus Rio Grande
 
-Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Sul (IFRS - Campus Rio Grande)
