@@ -188,40 +188,16 @@ export class UserController {
   /**
    * Método para listar doadores cadastrados (utilizado na telaGestor.html)
    */
-  async listDonors(req: Request, res: Response) {
+    async listDonors(req: Request, res: Response) {
     try {
-      // Busca os doadores trazendo a doação mais recente para verificar o resguardo
       const donors = await prisma.user.findMany({
         where: { role: 'DONOR' },
-        include: {
-          donations: {
-            orderBy: { donationDate: 'desc' },
-            take: 1
-          }
-        }
+        include: { donations: { orderBy: { donationDate: 'desc' }, take: 1 } }
       });
 
-      const AGORA = new Date();
-      const DIAS_RESGUARDO = 60;
-
       const formattedDonors = donors.map(donor => {
-        // Verifica se há doação registrada na tabela Donation ou se usa a data da model User
-        const lastDonationRecord = donor.donations[0];
-        const lastDonationDateRaw = lastDonationRecord 
-          ? lastDonationRecord.donationDate 
-          : donor.lastDonationDate;
-
-        const lastDonation = lastDonationDateRaw ? new Date(lastDonationDateRaw) : null;
-        let isEligible = true;
-
-        if (lastDonation) {
-          const diffTime = Math.abs(AGORA.getTime() - lastDonation.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          
-          if (diffDays < DIAS_RESGUARDO) {
-            isEligible = false;
-          }
-        }
+        const last = donor.donations[0]?.donationDate ?? donor.lastDonationDate;
+        const status = this.intervalService.calculate(last);
 
         return {
           id: donor.id,
@@ -230,8 +206,10 @@ export class UserController {
           phone: donor.phone,
           bloodType: donor.bloodType,
           preferredChannel: donor.preferredChannel || 'EMAIL',
-          lastDonationDate: lastDonation ? lastDonation.toLocaleDateString('pt-BR') : 'Nunca doou',
-          isEligible: isEligible
+          lastDonationDate: status.lastDonationDate
+            ? status.lastDonationDate.toLocaleDateString('pt-BR')
+            : 'Nunca doou',
+          intervalCompleted: status.intervalCompleted
         };
       });
 
